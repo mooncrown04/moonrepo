@@ -30,11 +30,11 @@ import com.mooncrown04.m3u.M3USettingsDialog
 import kotlin.math.roundToInt
 
 /**
- * Birlesik eklentinin disli ekrani.
+- Birlesik eklentinin disli ekrani.
  *
- * Kartli (rounded) bolumlerden olusur: Gorunum, Yayin, Yedek. Her satir bir
- * islem acar; alt ekranlar kendi dialoglaridir. Renkler uygulamanin temasindan
- * alinir; boylece acik/koyu temada ve D-pad odaginda duzgun gorunur.
+- Kartli (rounded) bolumlerden olusur: Gorunum, Yayin, Yedek. Her satir bir
+- islem acar; alt ekranlar kendi dialoglaridir. Renkler uygulamanin temasindan
+- alinir; boylece acik/koyu temada ve D-pad odaginda duzgun gorunur.
  */
 object MooncrownSettingsDialog {
 
@@ -213,8 +213,8 @@ object MooncrownSettingsDialog {
     // --------------------------------------------------------------------- tema
 
     /**
-     * Ekranin renk/olcu yardimcisi. Renkler uygulamanin temasindan okunur;
-     * boylece acik ve koyu temada (ve ozel paletlerde) tutarli gorunur.
+- Ekranin renk/olcu yardimcisi. Renkler uygulamanin temasindan okunur;
+- boylece acik ve koyu temada (ve ozel paletlerde) tutarli gorunur.
      */
     internal class Skin(private val context: Context) {
 
@@ -232,12 +232,8 @@ object MooncrownSettingsDialog {
         private val rippleColor: Int
 
         init {
-            val attrs = context.obtainStyledAttributes(
-                intArrayOf(android.R.attr.textColorPrimary, android.R.attr.colorAccent)
-            )
-            textColor = attrs.getColor(0, Color.WHITE)
-            accent = attrs.getColor(1, textColor)
-            attrs.recycle()
+            textColor = resolveThemeColor(android.R.attr.textColorPrimary, Color.WHITE)
+            accent = resolveThemeColor(android.R.attr.colorAccent, textColor)
 
             subtitleColor = Color.argb(
                 0x9E, Color.red(textColor), Color.green(textColor), Color.blue(textColor)
@@ -251,6 +247,16 @@ object MooncrownSettingsDialog {
             rippleColor = Color.argb(
                 0x33, Color.red(accent), Color.green(accent), Color.blue(accent)
             )
+        }
+
+        private fun resolveThemeColor(attrResId: Int, fallback: Int): Int {
+            val tv = TypedValue()
+            if (!context.theme.resolveAttribute(attrResId, tv, true)) return fallback
+            return if (tv.type in TypedValue.TYPE_FIRST_COLOR_INT..TypedValue.TYPE_LAST_COLOR_INT) {
+                tv.data
+            } else {
+                context.getColor(tv.resourceId)
+            }
         }
 
         fun header(version: String): View = LinearLayout(context).apply {
@@ -297,8 +303,8 @@ object MooncrownSettingsDialog {
         ): View = rowView(title, subtitle, value, onClick).first
 
         /**
-         * [row] ile ayni kart; sagdaki deger yazisi da dondurulur. Cagiran taraf
-         * (or. yedekleme ekrani) isareti guncellemek icin bu yaziyi tutabilir.
+- [row] ile ayni kart; sagdaki deger yazisi da dondurulur. Cagiran taraf
+- (or. yedekleme ekrani) isareti guncellemek icin bu yaziyi tutabilir.
          */
         fun rowView(
             title: String,
